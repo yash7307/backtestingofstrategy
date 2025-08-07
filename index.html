@@ -1,0 +1,620 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>StrategyLab - Advanced Backtesting Platform</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #0f0f23 0%, #1a1a3e 100%);
+            color: #ffffff;
+            min-height: 100vh;
+        }
+
+        .navbar {
+            background: rgba(0, 0, 0, 0.3);
+            backdrop-filter: blur(10px);
+            padding: 1rem 2rem;
+            position: fixed;
+            width: 100%;
+            top: 0;
+            z-index: 1000;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .nav-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .logo {
+            font-size: 1.8rem;
+            font-weight: bold;
+            background: linear-gradient(45deg, #00d4ff, #7b68ee);
+            background-clip: text;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .nav-links {
+            display: flex;
+            list-style: none;
+            gap: 2rem;
+        }
+
+        .nav-links a {
+            color: #ffffff;
+            text-decoration: none;
+            transition: all 0.3s ease;
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+        }
+
+        .nav-links a:hover {
+            background: rgba(0, 212, 255, 0.2);
+            transform: translateY(-2px);
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 6rem 2rem 2rem;
+        }
+
+        .hero {
+            text-align: center;
+            padding: 4rem 0;
+            background: radial-gradient(circle at center, rgba(0, 212, 255, 0.1) 0%, transparent 50%);
+        }
+
+        .hero h1 {
+            font-size: 3.5rem;
+            margin-bottom: 1rem;
+            background: linear-gradient(45deg, #00d4ff, #7b68ee, #ff6b6b);
+            background-clip: text;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: glow 2s ease-in-out infinite alternate;
+        }
+
+        @keyframes glow {
+            from { filter: drop-shadow(0 0 10px rgba(0, 212, 255, 0.3)); }
+            to { filter: drop-shadow(0 0 20px rgba(123, 104, 238, 0.5)); }
+        }
+
+        .hero p {
+            font-size: 1.3rem;
+            color: #b0b0b0;
+            margin-bottom: 2rem;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .cta-button {
+            background: linear-gradient(45deg, #00d4ff, #7b68ee);
+            color: white;
+            padding: 1rem 2rem;
+            border: none;
+            border-radius: 50px;
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-block;
+            box-shadow: 0 10px 30px rgba(0, 212, 255, 0.3);
+        }
+
+        .cta-button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 40px rgba(0, 212, 255, 0.4);
+        }
+
+        .features {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+            margin: 4rem 0;
+        }
+
+        .feature-card {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            padding: 2rem;
+            border-radius: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .feature-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(45deg, #00d4ff, #7b68ee);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .feature-card:hover {
+            transform: translateY(-10px);
+            border-color: rgba(0, 212, 255, 0.3);
+        }
+
+        .feature-card:hover::before {
+            opacity: 1;
+        }
+
+        .feature-icon {
+            font-size: 3rem;
+            color: #00d4ff;
+            margin-bottom: 1rem;
+        }
+
+        .feature-card h3 {
+            font-size: 1.5rem;
+            margin-bottom: 1rem;
+            color: #ffffff;
+        }
+
+        .feature-card p {
+            color: #b0b0b0;
+            line-height: 1.6;
+        }
+
+        .dashboard {
+            display: none;
+            margin-top: 2rem;
+        }
+
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        .dashboard-card {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            padding: 2rem;
+            border-radius: 15px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .strategy-form {
+            display: grid;
+            gap: 1rem;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .form-group label {
+            color: #b0b0b0;
+            margin-bottom: 0.5rem;
+            font-size: 0.9rem;
+        }
+
+        .form-group input, .form-group select, .form-group textarea {
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: #ffffff;
+            padding: 0.8rem;
+            border-radius: 8px;
+            font-size: 1rem;
+        }
+
+        .form-group input:focus, .form-group select:focus, .form-group textarea:focus {
+            outline: none;
+            border-color: #00d4ff;
+            box-shadow: 0 0 10px rgba(0, 212, 255, 0.3);
+        }
+
+        .backtest-button {
+            background: linear-gradient(45deg, #00d4ff, #7b68ee);
+            color: white;
+            padding: 1rem;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 1rem;
+        }
+
+        .backtest-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 212, 255, 0.4);
+        }
+
+        .results-panel {
+            min-height: 400px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 15px;
+            flex-direction: column;
+        }
+
+        .chart-container {
+            width: 100%;
+            height: 300px;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 2rem;
+        }
+
+        .metrics {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 1rem;
+        }
+
+        .metric {
+            text-align: center;
+            padding: 1rem;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 10px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .metric-value {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #00d4ff;
+        }
+
+        .metric-label {
+            font-size: 0.9rem;
+            color: #b0b0b0;
+            margin-top: 0.5rem;
+        }
+
+        .tab-buttons {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 2rem;
+            justify-content: center;
+        }
+
+        .tab-button {
+            background: rgba(255, 255, 255, 0.05);
+            color: #b0b0b0;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 0.8rem 1.5rem;
+            border-radius: 25px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .tab-button.active {
+            background: linear-gradient(45deg, #00d4ff, #7b68ee);
+            color: white;
+            border-color: transparent;
+        }
+
+        .floating-particles {
+            position: fixed;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: -1;
+        }
+
+        .particle {
+            position: absolute;
+            width: 4px;
+            height: 4px;
+            background: rgba(0, 212, 255, 0.3);
+            border-radius: 50%;
+            animation: float 6s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px) translateX(0px); opacity: 0; }
+            50% { transform: translateY(-100px) translateX(50px); opacity: 1; }
+        }
+
+        @media (max-width: 768px) {
+            .hero h1 { font-size: 2.5rem; }
+            .dashboard-grid { grid-template-columns: 1fr; }
+            .nav-links { display: none; }
+            .container { padding: 5rem 1rem 2rem; }
+        }
+    </style>
+</head>
+<body>
+    <div class="floating-particles" id="particles"></div>
+    
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="logo"><i class="fas fa-chart-line"></i> StrategyLab</div>
+            <ul class="nav-links">
+                <li><a href="#" onclick="showHome()"><i class="fas fa-home"></i> Home</a></li>
+                <li><a href="#" onclick="showDashboard()"><i class="fas fa-tachometer-alt"></i> Backtest</a></li>
+                <li><a href="#"><i class="fas fa-history"></i> Results</a></li>
+                <li><a href="#"><i class="fas fa-cog"></i> Settings</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div id="home-section">
+            <div class="hero">
+                <h1><i class="fas fa-rocket"></i> StrategyLab</h1>
+                <p>Advanced algorithmic trading strategy backtesting platform. Test, analyze, and optimize your trading strategies with institutional-grade tools.</p>
+                <button class="cta-button" onclick="showDashboard()">
+                    <i class="fas fa-play"></i> Start Backtesting
+                </button>
+            </div>
+
+            <div class="features">
+                <div class="feature-card">
+                    <div class="feature-icon"><i class="fas fa-chart-area"></i></div>
+                    <h3>Advanced Analytics</h3>
+                    <p>Comprehensive performance metrics including Sharpe ratio, maximum drawdown, alpha, beta, and risk-adjusted returns with detailed statistical analysis.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon"><i class="fas fa-database"></i></div>
+                    <h3>Historical Data</h3>
+                    <p>Access to extensive historical market data spanning multiple asset classes, timeframes, and global exchanges for accurate backtesting.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon"><i class="fas fa-code"></i></div>
+                    <h3>Custom Strategies</h3>
+                    <p>Build and test custom trading algorithms using our intuitive strategy builder or import your own Python/JavaScript strategies.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon"><i class="fas fa-tachometer-alt"></i></div>
+                    <h3>Real-time Simulation</h3>
+                    <p>High-speed backtesting engine with realistic slippage, fees, and market impact modeling for accurate performance simulation.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon"><i class="fas fa-shield-alt"></i></div>
+                    <h3>Risk Management</h3>
+                    <p>Advanced risk management tools with portfolio optimization, position sizing, and dynamic hedging strategies.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon"><i class="fas fa-cloud"></i></div>
+                    <h3>Cloud Platform</h3>
+                    <p>Scalable cloud infrastructure ensuring fast execution, secure data storage, and seamless collaboration across teams.</p>
+                </div>
+            </div>
+        </div>
+
+        <div id="dashboard-section" class="dashboard">
+            <div class="tab-buttons">
+                <button class="tab-button active" onclick="setActiveTab(this)">Strategy Builder</button>
+                <button class="tab-button" onclick="setActiveTab(this)">Market Data</button>
+                <button class="tab-button" onclick="setActiveTab(this)">Risk Settings</button>
+                <button class="tab-button" onclick="setActiveTab(this)">Results</button>
+            </div>
+
+            <div class="dashboard-grid">
+                <div class="dashboard-card">
+                    <h3><i class="fas fa-cogs"></i> Strategy Configuration</h3>
+                    <div class="strategy-form">
+                        <div class="form-group">
+                            <label for="strategy-name">Strategy Name</label>
+                            <input type="text" id="strategy-name" placeholder="Enter strategy name" value="Moving Average Crossover">
+                        </div>
+                        <div class="form-group">
+                            <label for="asset">Asset</label>
+                            <select id="asset">
+                                <option value="SPY">SPY - S&P 500 ETF</option>
+                                <option value="AAPL">AAPL - Apple Inc.</option>
+                                <option value="MSFT">MSFT - Microsoft</option>
+                                <option value="TSLA">TSLA - Tesla</option>
+                                <option value="AMZN">AMZN - Amazon</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="timeframe">Timeframe</label>
+                            <select id="timeframe">
+                                <option value="1m">1 Minute</option>
+                                <option value="5m">5 Minutes</option>
+                                <option value="1h">1 Hour</option>
+                                <option value="1d" selected>1 Day</option>
+                                <option value="1w">1 Week</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="start-date">Start Date</label>
+                            <input type="date" id="start-date" value="2020-01-01">
+                        </div>
+                        <div class="form-group">
+                            <label for="end-date">End Date</label>
+                            <input type="date" id="end-date" value="2024-01-01">
+                        </div>
+                        <div class="form-group">
+                            <label for="initial-capital">Initial Capital ($)</label>
+                            <input type="number" id="initial-capital" placeholder="100000" value="100000">
+                        </div>
+                        <button class="backtest-button" onclick="runBacktest()">
+                            <i class="fas fa-play"></i> Run Backtest
+                        </button>
+                    </div>
+                </div>
+
+                <div class="dashboard-card">
+                    <h3><i class="fas fa-chart-line"></i> Results</h3>
+                    <div class="results-panel" id="results-panel">
+                        <i class="fas fa-chart-line" style="font-size: 3rem; color: #666; margin-bottom: 1rem;"></i>
+                        <p style="color: #999;">Run a backtest to see results</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="dashboard-card">
+                <h3><i class="fas fa-chart-bar"></i> Performance Metrics</h3>
+                <div class="metrics" id="metrics">
+                    <div class="metric">
+                        <div class="metric-value" id="total-return">--</div>
+                        <div class="metric-label">Total Return</div>
+                    </div>
+                    <div class="metric">
+                        <div class="metric-value" id="sharpe-ratio">--</div>
+                        <div class="metric-label">Sharpe Ratio</div>
+                    </div>
+                    <div class="metric">
+                        <div class="metric-value" id="max-drawdown">--</div>
+                        <div class="metric-label">Max Drawdown</div>
+                    </div>
+                    <div class="metric">
+                        <div class="metric-value" id="win-rate">--</div>
+                        <div class="metric-label">Win Rate</div>
+                    </div>
+                    <div class="metric">
+                        <div class="metric-value" id="total-trades">--</div>
+                        <div class="metric-label">Total Trades</div>
+                    </div>
+                    <div class="metric">
+                        <div class="metric-value" id="volatility">--</div>
+                        <div class="metric-label">Volatility</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Create floating particles
+        function createParticles() {
+            const particleContainer = document.getElementById('particles');
+            for (let i = 0; i < 50; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'particle';
+                particle.style.left = Math.random() * 100 + '%';
+                particle.style.top = Math.random() * 100 + '%';
+                particle.style.animationDelay = Math.random() * 6 + 's';
+                particle.style.animationDuration = (Math.random() * 4 + 4) + 's';
+                particleContainer.appendChild(particle);
+            }
+        }
+
+        // Navigation functions
+        function showHome() {
+            document.getElementById('home-section').style.display = 'block';
+            document.getElementById('dashboard-section').style.display = 'none';
+        }
+
+        function showDashboard() {
+            document.getElementById('home-section').style.display = 'none';
+            document.getElementById('dashboard-section').style.display = 'block';
+        }
+
+        function setActiveTab(button) {
+            document.querySelectorAll('.tab-button').forEach(btn => btn.classList.remove('active'));
+            button.classList.add('active');
+        }
+
+        // Simulate backtest
+        function runBacktest() {
+            const button = document.querySelector('.backtest-button');
+            const resultsPanel = document.getElementById('results-panel');
+            
+            // Show loading state
+            button.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Running Backtest...';
+            button.disabled = true;
+            
+            resultsPanel.innerHTML = `
+                <i class="fas fa-spinner fa-spin" style="font-size: 3rem; color: #00d4ff; margin-bottom: 1rem;"></i>
+                <p style="color: #00d4ff;">Analyzing strategy performance...</p>
+            `;
+
+            // Simulate processing time
+            setTimeout(() => {
+                // Generate mock results
+                const mockResults = generateMockResults();
+                displayResults(mockResults);
+                
+                // Reset button
+                button.innerHTML = '<i class="fas fa-play"></i> Run Backtest';
+                button.disabled = false;
+            }, 3000);
+        }
+
+        function generateMockResults() {
+            return {
+                totalReturn: (Math.random() * 50 - 10).toFixed(2) + '%',
+                sharpeRatio: (Math.random() * 2 + 0.5).toFixed(2),
+                maxDrawdown: -(Math.random() * 20 + 5).toFixed(2) + '%',
+                winRate: (Math.random() * 40 + 50).toFixed(1) + '%',
+                totalTrades: Math.floor(Math.random() * 500 + 100),
+                volatility: (Math.random() * 10 + 15).toFixed(2) + '%'
+            };
+        }
+
+        function displayResults(results) {
+            // Update metrics
+            document.getElementById('total-return').textContent = results.totalReturn;
+            document.getElementById('sharpe-ratio').textContent = results.sharpeRatio;
+            document.getElementById('max-drawdown').textContent = results.maxDrawdown;
+            document.getElementById('win-rate').textContent = results.winRate;
+            document.getElementById('total-trades').textContent = results.totalTrades;
+            document.getElementById('volatility').textContent = results.volatility;
+
+            // Update results panel
+            const resultsPanel = document.getElementById('results-panel');
+            resultsPanel.innerHTML = `
+                <div class="chart-container">
+                    <canvas id="equity-curve" style="width: 100%; height: 100%;"></canvas>
+                    <div style="position: absolute; color: #666; font-size: 1.2rem;">
+                        <i class="fas fa-chart-line"></i> Equity Curve Visualization
+                    </div>
+                </div>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; width: 100%;">
+                    <div style="text-align: center;">
+                        <div style="font-size: 1.5rem; color: #00d4ff; font-weight: bold;">${results.totalReturn}</div>
+                        <div style="color: #b0b0b0;">Total Return</div>
+                    </div>
+                    <div style="text-align: center;">
+                        <div style="font-size: 1.5rem; color: #7b68ee; font-weight: bold;">${results.sharpeRatio}</div>
+                        <div style="color: #b0b0b0;">Sharpe Ratio</div>
+                    </div>
+                </div>
+            `;
+        }
+
+        // Initialize on load
+        window.onload = function() {
+            createParticles();
+            // Set current date as default end date
+            document.getElementById('end-date').value = new Date().toISOString().split('T')[0];
+        };
+
+        // Add smooth scrolling and interactive effects
+        document.querySelectorAll('.feature-card').forEach(card => {
+            card.addEventListener('mouseenter', function() {
+                this.style.transform = 'translateY(-10px) scale(1.02)';
+            });
+            
+            card.addEventListener('mouseleave', function() {
+                this.style.transform = 'translateY(0) scale(1)';
+            });
+        });
+    </script>
+</body> 
+</html>
